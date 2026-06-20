@@ -37,6 +37,7 @@ uint32_t lastNtpRefresh = 0;
 
 float oldSecondDeg = 0;
 int lastMinute = -1;
+int lastQuarterMinute = -1;
 
 uint16_t bgPixel(int x, int y) {
   if (x < 0 || x >= 240 || y < 0 || y >= 240) return BLACK;
@@ -225,6 +226,7 @@ void connectWifi() {
 
 void maybeRefreshNtp() {
   static uint32_t lastRetry = 0;
+  int lastQuarterMinute = -1;
 
   if (!timeReady) {
     if (millis() - lastRetry >= 10000UL) {
@@ -256,7 +258,9 @@ void setup() {
   int minuteNow;
   getAngles(h, m, s, minuteNow);
   fullRedraw(h, m, s);
+
   lastMinute = minuteNow;
+  lastQuarterMinute = (minuteNow * 4) + ((int)(s / 90.0f));
 
   connectWifi();
   syncNtp();
@@ -264,6 +268,7 @@ void setup() {
   getAngles(h, m, s, minuteNow);
   fullRedraw(h, m, s);
   lastMinute = minuteNow;
+  lastQuarterMinute = (minuteNow * 4) + ((int)(s / 90.0f));
 }
 
 void loop() {
@@ -278,11 +283,21 @@ void loop() {
     int minuteNow;
     getAngles(h, m, s, minuteNow);
 
-    if (minuteNow != lastMinute) {
-      fullRedraw(h, m, s);
-      lastMinute = minuteNow;
+    int quarterMinute = (minuteNow * 4) + ((int)(s / 90.0f));
+
+    if (quarterMinute != lastQuarterMinute) {
+    fullRedraw(h, m, s);
+    lastQuarterMinute = quarterMinute;
+    lastMinute = minuteNow;
     } else {
-      updateSecondOnly(h, m, s);
+    updateSecondOnly(h, m, s);
     }
+
+    // if (minuteNow != lastMinute) {
+    //   fullRedraw(h, m, s);
+    //   lastMinute = minuteNow;
+    // } else {
+    //   updateSecondOnly(h, m, s);
+    // }
   }
 }
