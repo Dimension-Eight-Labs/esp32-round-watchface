@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <Arduino_GFX_Library.h>
-#include "hud_img.h"
+#include "watchface.h"
 
 #define TFT_CS   5
 #define TFT_DC   2
@@ -15,7 +15,7 @@ Arduino_DataBus *bus = new Arduino_ESP32SPI(TFT_DC, TFT_CS, TFT_SCK, TFT_MOSI, -
 Arduino_GFX *gfx = new Arduino_GC9A01(bus, TFT_RST, 0, true);
 
 void drawBackground() {
-  gfx->draw16bitRGBBitmap(0, 0, hud_img, 240, 240);
+    gfx->draw16bitRGBBitmap(0, 0, watchface, 240, 240);
 }
 
 void drawPulse(int frame) {
